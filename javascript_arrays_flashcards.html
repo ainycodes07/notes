@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Arrays — Flashcards</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --text: #1c1d1f;
+      --muted: #5b6068;
+      --border: #dcd8cf;
+      --accent: #1f4e78;
+      --accent-soft: #eaf1f8;
+      --code-bg: #1e2229;
+      --code-text: #f3f5f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage {
+      perspective: 1100px;
+      margin-bottom: 1.25rem;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 310px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.38s ease;
+      cursor: pointer;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(28, 29, 31, 0.06);
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+    }
+
+    .tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .prompt {
+      font-size: 1.15rem;
+      line-height: 1.55;
+      font-weight: 500;
+      margin: 1rem 0;
+    }
+
+    .answer {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin: 0.85rem 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: rgba(31, 78, 120, 0.08);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      margin: 0.65rem 0 0;
+      padding: 0.85rem 1rem;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    button {
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.65rem 1.05rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: #efede6;
+      border-color: #c5c0b5;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: #173c5c;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>JavaScript Arrays Flashcards</h1>
+      <div class="meta" id="progress">Card 1 of 10</div>
+    </header>
+
+    <section class="stage" aria-live="polite">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="Flashcard. Click or press Space to flip.">
+        <div class="face front">
+          <span class="tag" id="front-tag">Topic</span>
+          <div class="prompt" id="front-text"></div>
+          <div class="hint">Click card or press Space / Enter to flip</div>
+        </div>
+        <div class="face back">
+          <span class="tag" id="back-tag">Answer</span>
+          <div>
+            <div class="answer" id="back-text"></div>
+            <pre id="code-block" hidden><code></code></pre>
+          </div>
+          <div class="hint">Use Left / Right arrows to navigate</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="nav-group">
+        <button type="button" id="prev-btn">Previous</button>
+        <button type="button" id="next-btn" class="primary">Next</button>
+      </div>
+      <button type="button" id="shuffle-btn">Shuffle</button>
+    </div>
+  </main>
+
+  <script>
+    const cards = [
+      {
+        topic: "Indexing & Bounds",
+        question: "How do you access the last element of an array, and what does an out-of-bounds index return?",
+        answer: "Use <code>arr[arr.length - 1]</code> for the last element because arrays are zero-indexed. Reading past the end returns <code>undefined</code>.",
+        code: "const nums = [10, 20, 30];\nconsole.log(nums[nums.length - 1]); // 30\nconsole.log(nums[3]);              // undefined"
+      },
+      {
+        topic: "Type Checking",
+        question: "Why should you use <code>Array.isArray(x)</code> instead of <code>typeof x === 'object'</code>?",
+        answer: "In JavaScript, <code>typeof</code> returns <code>\"object\"</code> for arrays, plain objects, and <code>null</code>. <code>Array.isArray()</code> reliably identifies actual arrays.",
+        code: "Array.isArray([1, 2]); // true\nArray.isArray(null);   // false\ntypeof [1, 2];         // \"object\""
+      },
+      {
+        topic: "Callbacks",
+        question: "Does JavaScript care whether you name a callback parameter <code>item</code>, <code>el</code>, or <code>x</code>?",
+        answer: "No. Parameter names are local variables scoped to each callback pass; JavaScript passes the current element by argument position.",
+        code: "[5, 10, 15].map((item) => item * 2); // [10, 20, 30]\n[5, 10, 15].map((x) => x * 2);    // [10, 20, 30]"
+      },
+      {
+        topic: "map vs. filter",
+        question: "What is the key difference between what <code>.map()</code> and <code>.filter()</code> return?",
+        answer: "<code>.map()</code> returns a new array of the same length containing each callback's returned value. <code>.filter()</code> returns a new array containing only elements where the callback returns truthy.",
+        code: "const users = [{ name: \"A\", active: true }, { name: \"B\", active: false }];\nconst activeNames = users.filter(u => u.active).map(u => u.name); // [\"A\"]"
+      },
+      {
+        topic: "find vs. some / every",
+        question: "How do <code>.find()</code>, <code>.some()</code>, and <code>.every()</code> differ?",
+        answer: "<code>.find()</code> returns the first matching element (or <code>undefined</code>). <code>.some()</code> returns <code>true</code> if at least one element matches; <code>.every()</code> requires all elements to match.",
+        code: "const scores = [70, 85, 90];\nscores.find(s => s >= 80);  // 85\nscores.some(s => s >= 90);  // true\nscores.every(s => s >= 80); // false"
+      },
+      {
+        topic: "reduce",
+        question: "Why is passing an initial value to <code>.reduce()</code> strongly recommended?",
+        answer: "Without an initial value, an empty array throws a <code>TypeError</code>, and on a non-empty array the first element is used as the initial accumulator instead of starting cleanly.",
+        code: "[].reduce((acc, n) => acc + n, 0); // 0 (safe)\n[].reduce((acc, n) => acc + n);    // TypeError"
+      },
+      {
+        topic: "Copying",
+        question: "What is the difference between <code>[...arr]</code> and <code>structuredClone(arr)</code>?",
+        answer: "<code>[...arr]</code> makes a shallow copy: nested objects or inner arrays are still shared by reference. <code>structuredClone(arr)</code> makes a deep copy of nested data.",
+        code: "const grid = [[1, 2]];\nconst deep = structuredClone(grid);\ndeep[0].push(3);\nconsole.log(grid[0]); // [1, 2]"
+      },
+      {
+        topic: "Sorting",
+        question: "Why does <code>[10, 2, 1].sort()</code> put <code>10</code> before <code>2</code> by default?",
+        answer: "Without a compare function, <code>.sort()</code> converts elements to strings and sorts in UTF-16 code-unit order (<code>\"10\"</code> comes before <code>\"2\"</code>). Pass <code>(a, b) => a - b</code> for ascending numbers.",
+        code: "const nums = [10, 2, 1];\nconst sorted = [...nums].sort((a, b) => a - b); // [1, 2, 10]"
+      },
+      {
+        topic: "Arrow Functions",
+        question: "When must you write an explicit <code>return</code> keyword inside an arrow callback?",
+        answer: "Whenever you wrap the arrow function body in curly braces <code>{ ... }</code> (a block body). Concise expression bodies without braces return implicitly.",
+        code: "nums.map(n => { return n * 2; }); // explicit return\nnums.map(n => n * 2);              // implicit return"
+      },
+      {
+        topic: "forEach",
+        question: "What does <code>.forEach()</code> return, and when should you avoid chaining it?",
+        answer: "<code>.forEach()</code> always returns <code>undefined</code>—it is meant for side effects, not building a new array. Use <code>.map()</code> or <code>.filter()</code> when transforming data.",
+        code: "const res = [1, 2].forEach(n => n * 2);\nconsole.log(res); // undefined"
+      }
+    ];
+
+    let deck = [...cards];
+    let index = 0;
+
+    const cardEl = document.getElementById("card");
+    const frontTag = document.getElementById("front-tag");
+    const frontText = document.getElementById("front-text");
+    const backTag = document.getElementById("back-tag");
+    const backText = document.getElementById("back-text");
+    const codeBlock = document.getElementById("code-block");
+    const codeEl = codeBlock.querySelector("code");
+    const progressEl = document.getElementById("progress");
+
+    function render() {
+      const current = deck[index];
+      cardEl.classList.remove("is-flipped");
+      progressEl.textContent = `Card ${index + 1} of ${deck.length}`;
+      frontTag.textContent = current.topic;
+      frontText.innerHTML = current.question;
+      backTag.textContent = `${current.topic} — Answer`;
+      backText.innerHTML = current.answer;
+
+      if (current.code) {
+        codeEl.textContent = current.code;
+        codeBlock.hidden = false;
+      } else {
+        codeBlock.hidden = true;
+      }
+    }
+
+    function flip() {
+      cardEl.classList.toggle("is-flipped");
+    }
+
+    function next() {
+      index = (index + 1) % deck.length;
+      render();
+    }
+
+    function prev() {
+      index = (index - 1 + deck.length) % deck.length;
+      render();
+    }
+
+    function shuffle() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      index = 0;
+      render();
+    }
+
+    cardEl.addEventListener("click", flip);
+    cardEl.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        flip();
+      }
+    });
+
+    document.getElementById("next-btn").addEventListener("click", next);
+    document.getElementById("prev-btn").addEventListener("click", prev);
+    document.getElementById("shuffle-btn").addEventListener("click", shuffle);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    });
+
+    render();
+  </script>
+</body>
+</html>
