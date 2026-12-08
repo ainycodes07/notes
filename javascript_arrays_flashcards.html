@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -35,7 +36,7 @@
 
     .app {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
     }
 
     header {
@@ -54,19 +55,19 @@
     }
 
     .meta {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
     .stage {
-      perspective: 1100px;
+      perspective: 1200px;
       margin-bottom: 1.25rem;
     }
 
     .card {
       width: 100%;
-      min-height: 310px;
+      min-height: 360px;
       position: relative;
       transform-style: preserve-3d;
       transition: transform 0.38s ease;
@@ -78,8 +79,9 @@
     }
 
     .face {
-      position: absolute;
-      inset: 0;
+      position: relative;
+      width: 100%;
+      min-height: 360px;
       backface-visibility: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -91,7 +93,16 @@
       box-shadow: 0 8px 24px rgba(28, 29, 31, 0.06);
     }
 
+    .face.front {
+      position: relative;
+    }
+
     .face.back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       transform: rotateY(180deg);
     }
 
@@ -104,7 +115,7 @@
       letter-spacing: 0.06em;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 0.3rem 0.6rem;
+      padding: 0.3rem 0.65rem;
       border-radius: 6px;
     }
 
@@ -116,14 +127,14 @@
     }
 
     .answer {
-      font-size: 1rem;
-      line-height: 1.6;
-      margin: 0.85rem 0;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin: 0.75rem 0;
     }
 
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9em;
+      font-size: 0.88em;
       background: rgba(31, 78, 120, 0.08);
       padding: 0.12rem 0.35rem;
       border-radius: 4px;
@@ -137,7 +148,7 @@
       border-radius: 8px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       line-height: 1.5;
     }
 
@@ -150,6 +161,7 @@
     .hint {
       font-size: 0.82rem;
       color: var(--muted);
+      margin-top: 0.75rem;
     }
 
     .controls {
@@ -194,11 +206,12 @@
     }
   </style>
 </head>
+
 <body>
   <main class="app">
     <header>
       <h1>JavaScript Arrays Flashcards</h1>
-      <div class="meta" id="progress">Card 1 of 10</div>
+      <div class="meta" id="progress">Card 1 of 16</div>
     </header>
 
     <section class="stage" aria-live="polite">
@@ -214,7 +227,7 @@
             <div class="answer" id="back-text"></div>
             <pre id="code-block" hidden><code></code></pre>
           </div>
-          <div class="hint">Use Left / Right arrows to navigate</div>
+          <div class="hint">Use Left / Right arrows to move between cards</div>
         </div>
       </div>
     </section>
@@ -231,64 +244,100 @@
   <script>
     const cards = [
       {
-        topic: "Indexing & Bounds",
-        question: "How do you access the last element of an array, and what does an out-of-bounds index return?",
-        answer: "Use <code>arr[arr.length - 1]</code> for the last element because arrays are zero-indexed. Reading past the end returns <code>undefined</code>.",
-        code: "const nums = [10, 20, 30];\nconsole.log(nums[nums.length - 1]); // 30\nconsole.log(nums[3]);              // undefined"
+        topic: "Basics & Indexing",
+        question: "Arrays start counting at 0. How do you get the last item, and what happens if you ask for an index past the end?",
+        answer: "Counting starts at index <code>0</code>, so the last item is at <code>arr.length - 1</code>. If you check an index that does not exist (like <code>arr.length</code>), JavaScript does not crash—it simply gives back <code>undefined</code>.",
+        code: "const colors = [\"red\", \"green\", \"blue\"];\nconsole.log(colors.length);            // 3\nconsole.log(colors[colors.length - 1]); // \"blue\"\nconsole.log(colors[3]);                // undefined"
       },
       {
-        topic: "Type Checking",
-        question: "Why should you use <code>Array.isArray(x)</code> instead of <code>typeof x === 'object'</code>?",
-        answer: "In JavaScript, <code>typeof</code> returns <code>\"object\"</code> for arrays, plain objects, and <code>null</code>. <code>Array.isArray()</code> reliably identifies actual arrays.",
-        code: "Array.isArray([1, 2]); // true\nArray.isArray(null);   // false\ntypeof [1, 2];         // \"object\""
+        topic: "Checking Arrays",
+        question: "Why is <code>typeof value === \"object\"</code> a trap when checking for an array, and what should you use instead?",
+        answer: "In JavaScript, <code>typeof</code> treats arrays, plain objects, and even <code>null</code> as <code>\"object\"</code>. Always use <code>Array.isArray(value)</code> when you want to be 100% sure you have a real array before calling array methods.",
+        code: "Array.isArray([1, 2, 3]); // true\nArray.isArray(null);      // false\ntypeof [1, 2, 3];            // \"object\""
       },
       {
-        topic: "Callbacks",
-        question: "Does JavaScript care whether you name a callback parameter <code>item</code>, <code>el</code>, or <code>x</code>?",
-        answer: "No. Parameter names are local variables scoped to each callback pass; JavaScript passes the current element by argument position.",
-        code: "[5, 10, 15].map((item) => item * 2); // [10, 20, 30]\n[5, 10, 15].map((x) => x * 2);    // [10, 20, 30]"
+        topic: "Callback Parameters",
+        question: "Does JavaScript care if you name your callback parameter <code>item</code>, <code>task</code>, or <code>banana</code>?",
+        answer: "No. The computer does not read English words to guess what they mean. Array methods pass the current item into your first parameter by <strong>position</strong>. The parameter name is just a temporary local variable for that single step.",
+        code: "const nums = [10, 20];\nnums.map((banana) => banana + 1); // [11, 21]\nnums.map((n) => n + 1);           // [11, 21]"
       },
       {
-        topic: "map vs. filter",
-        question: "What is the key difference between what <code>.map()</code> and <code>.filter()</code> return?",
-        answer: "<code>.map()</code> returns a new array of the same length containing each callback's returned value. <code>.filter()</code> returns a new array containing only elements where the callback returns truthy.",
-        code: "const users = [{ name: \"A\", active: true }, { name: \"B\", active: false }];\nconst activeNames = users.filter(u => u.active).map(u => u.name); // [\"A\"]"
+        topic: "Working With Objects",
+        question: "When an array holds objects like <code>{ title: \"Book\", done: true }</code>, what does <code>task</code> hold inside <code>tasks.map((task) => ...)</code>?",
+        answer: "<code>task</code> holds the <strong>entire object</strong> for that item, not just one field inside it. To read a specific piece of data, use dot notation like <code>task.title</code> or <code>task.done</code>.",
+        code: "const tasks = [{ title: \"Book\", done: true }];\nconst titles = tasks.map((task) => task.title); // [\"Book\"]"
       },
       {
-        topic: "find vs. some / every",
-        question: "How do <code>.find()</code>, <code>.some()</code>, and <code>.every()</code> differ?",
-        answer: "<code>.find()</code> returns the first matching element (or <code>undefined</code>). <code>.some()</code> returns <code>true</code> if at least one element matches; <code>.every()</code> requires all elements to match.",
-        code: "const scores = [70, 85, 90];\nscores.find(s => s >= 80);  // 85\nscores.some(s => s >= 90);  // true\nscores.every(s => s >= 80); // false"
+        topic: "forEach()",
+        question: "What is <code>.forEach()</code> good for, and what does it return?",
+        answer: "<code>.forEach()</code> runs your function once for every item—great for logging or doing an action outside the array. It always returns <code>undefined</code>, so do not use it when you want a new transformed array.",
+        code: "const result = [1, 2, 3].forEach((n) => console.log(n));\nconsole.log(result); // undefined"
       },
       {
-        topic: "reduce",
-        question: "Why is passing an initial value to <code>.reduce()</code> strongly recommended?",
-        answer: "Without an initial value, an empty array throws a <code>TypeError</code>, and on a non-empty array the first element is used as the initial accumulator instead of starting cleanly.",
-        code: "[].reduce((acc, n) => acc + n, 0); // 0 (safe)\n[].reduce((acc, n) => acc + n);    // TypeError"
+        topic: "map()",
+        question: "What does <code>.map()</code> do, and how big is the array it returns?",
+        answer: "<code>.map()</code> transforms every item into a new value and returns a <strong>brand-new array of the exact same length</strong>. It does not change the original array.",
+        code: "const prices = [100, 200];\nconst withTax = prices.map((p) => p + 20); // [120, 220]\n// prices is still [100, 200]"
       },
       {
-        topic: "Copying",
-        question: "What is the difference between <code>[...arr]</code> and <code>structuredClone(arr)</code>?",
-        answer: "<code>[...arr]</code> makes a shallow copy: nested objects or inner arrays are still shared by reference. <code>structuredClone(arr)</code> makes a deep copy of nested data.",
-        code: "const grid = [[1, 2]];\nconst deep = structuredClone(grid);\ndeep[0].push(3);\nconsole.log(grid[0]); // [1, 2]"
+        topic: "map() Trap",
+        question: "What happens if you write <code>tasks.map((task) => task.done === true)</code> when you wanted the titles?",
+        answer: "<code>task.done === true</code> produces a boolean (<code>true</code> or <code>false</code>), so <code>.map()</code> fills the new array with booleans instead of strings. Return <code>task.title</code> if you want the title text.",
+        code: "const tasks = [{ title: \"Read\", done: true }];\ntasks.map((task) => task.done === true); // [true]\ntasks.map((task) => task.title);        // [\"Read\"]"
       },
       {
-        topic: "Sorting",
-        question: "Why does <code>[10, 2, 1].sort()</code> put <code>10</code> before <code>2</code> by default?",
-        answer: "Without a compare function, <code>.sort()</code> converts elements to strings and sorts in UTF-16 code-unit order (<code>\"10\"</code> comes before <code>\"2\"</code>). Pass <code>(a, b) => a - b</code> for ascending numbers.",
-        code: "const nums = [10, 2, 1];\nconst sorted = [...nums].sort((a, b) => a - b); // [1, 2, 10]"
+        topic: "filter()",
+        question: "How does <code>.filter()</code> decide which items stay in the new array?",
+        answer: "<code>.filter()</code> runs a true/false test on each item. If the callback returns truthy, that item is kept in the new array; if falsy, it is skipped. The new array can be shorter, the same length, or empty <code>[]</code>.",
+        code: "const scores = [40, 75, 90, 30];\nconst passing = scores.filter((s) => s >= 50); // [75, 90]"
       },
       {
-        topic: "Arrow Functions",
-        question: "When must you write an explicit <code>return</code> keyword inside an arrow callback?",
-        answer: "Whenever you wrap the arrow function body in curly braces <code>{ ... }</code> (a block body). Concise expression bodies without braces return implicitly.",
-        code: "nums.map(n => { return n * 2; }); // explicit return\nnums.map(n => n * 2);              // implicit return"
+        topic: "find()",
+        question: "What does <code>.find()</code> return when several items match, and what does it return when nothing matches?",
+        answer: "<code>.find()</code> stops and returns only the <strong>first</strong> matching item itself (not wrapped in an array). If no item matches the condition, it returns <code>undefined</code>.",
+        code: "const nums = [5, 12, 8, 20];\nnums.find((n) => n > 10); // 12\nnums.find((n) => n > 50); // undefined"
       },
       {
-        topic: "forEach",
-        question: "What does <code>.forEach()</code> return, and when should you avoid chaining it?",
-        answer: "<code>.forEach()</code> always returns <code>undefined</code>—it is meant for side effects, not building a new array. Use <code>.map()</code> or <code>.filter()</code> when transforming data.",
-        code: "const res = [1, 2].forEach(n => n * 2);\nconsole.log(res); // undefined"
+        topic: "some() vs. every()",
+        question: "What is the everyday difference between <code>.some()</code> and <code>.every()</code>?",
+        answer: "<code>.some()</code> asks \"Does <strong>at least one</strong> item pass?\" (like OR). <code>.every()</code> asks \"Does <strong>every single</strong> item pass?\" (like AND). Both return <code>true</code> or <code>false</code>.",
+        code: "const ages = [22, 15, 30];\nages.some((a) => a >= 18);  // true (at least one adult)\nages.every((a) => a >= 18); // false (15 is under 18)"
+      },
+      {
+        topic: "reduce()",
+        question: "How does <code>.reduce()</code> work, and why should you pass an initial value like <code>0</code>?",
+        answer: "<code>.reduce()</code> boils an entire array down into a single value (like a total sum). Your callback gets <code>(accumulator, currentItem)</code>. Passing an initial value (such as <code>0</code>) sets a clear starting point and prevents errors on empty arrays.",
+        code: "const total = [10, 20, 30].reduce((sum, n) => sum + n, 0);\n// sum starts at 0 -> becomes 10 -> 30 -> 60"
+      },
+      {
+        topic: "Chaining Methods",
+        question: "Why can you chain <code>.filter().map().reduce()</code> together in one pipeline?",
+        answer: "Because <code>.filter()</code> and <code>.map()</code> return new arrays without breaking the original data, the output of one step becomes the input of the next. Always check what type of data each step passes forward.",
+        code: "const items = [\n  { name: \"Pen\", price: 10, ok: true },\n  { name: \"Bag\", price: 50, ok: false }\n];\nconst sum = items.filter(i => i.ok).map(i => i.price).reduce((a, b) => a + b, 0); // 10"
+      },
+      {
+        topic: "Shallow Copy",
+        question: "What does <code>const copy = [...arr]</code> copy, and what is its limitation with nested arrays or objects?",
+        answer: "<code>[...arr]</code> makes a <strong>shallow copy</strong>: it creates a new outer array, but inner objects and nested arrays are still shared with the original. Changing a nested object or inner array in one affects the other.",
+        code: "const grid = [[1, 2]];\nconst shallow = [...grid];\nshallow[0].push(99);\nconsole.log(grid[0]); // [1, 2, 99] (shared inner array)"
+      },
+      {
+        topic: "Deep Copy",
+        question: "How do you make a true independent copy when an array has nested objects or arrays?",
+        answer: "Use <code>structuredClone(data)</code>. It copies the outer array and clones nested objects and arrays inside it too, so changing nested values later will not touch the original.",
+        code: "const original = [{ count: 1 }];\nconst deep = structuredClone(original);\ndeep[0].count = 99;\nconsole.log(original[0].count); // 1"
+      },
+      {
+        topic: "Sorting Numbers",
+        question: "Why does <code>[2, 10, 100].sort()</code> put <code>100</code> before <code>2</code>, and how do you sort numbers properly?",
+        answer: "With no arguments, <code>.sort()</code> turns items into strings and sorts alphabetically by character code (<code>\"100\"</code> comes before <code>\"2\"</code>), and it changes the original array. Copy first with <code>[...arr]</code> and pass <code>(a, b) => a - b</code> for ascending numbers.",
+        code: "const nums = [2, 10, 100];\nconst asc = [...nums].sort((a, b) => a - b);\n// asc is [2, 10, 100]; nums stays [2, 10, 100]"
+      },
+      {
+        topic: "Arrow Function Braces",
+        question: "Why does <code>nums.map((n) => { n * 2; })</code> return <code>[undefined, undefined]</code>?",
+        answer: "When you put curly braces <code>{ ... }</code> around an arrow function's body, JavaScript expects a full code block and does <strong>not</strong> auto-return anything. You must write <code>return n * 2;</code> inside the braces, or remove the braces.",
+        code: "[2, 4].map((n) => { n * 2; });        // [undefined, undefined]\n[2, 4].map((n) => { return n * 2; }); // [4, 8]\n[2, 4].map((n) => n * 2);           // [4, 8]"
       }
     ];
 
@@ -310,7 +359,7 @@
       progressEl.textContent = `Card ${index + 1} of ${deck.length}`;
       frontTag.textContent = current.topic;
       frontText.innerHTML = current.question;
-      backTag.textContent = `${current.topic} — Answer`;
+      backTag.textContent = `${current.topic} — Explanation`;
       backText.innerHTML = current.answer;
 
       if (current.code) {
@@ -364,4 +413,5 @@
     render();
   </script>
 </body>
+
 </html>
